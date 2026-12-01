@@ -5,27 +5,27 @@ import numpy as np
 import pandas as pd
 
 import config as cfg
-from data_generation.generate_dimensoes import gerar_bem, gerar_calendario, gerar_cliente, gerar_empresa
-from data_generation.generate_fatos import (gerar_alocacoes, gerar_contratos,
-                                            gerar_disponibilidade_diaria, gerar_financeiro_mensal)
+from data_generation.generate_dimensoes import generate_assets, generate_calendar, generate_customers, generate_companies
+from data_generation.generate_fatos import (generate_allocations, generate_contracts,
+                                            generate_daily_availability, generate_monthly_finance)
 
 
 def generate(seed: int = cfg.SEED) -> dict[str, pd.DataFrame]:
     if pd.Timestamp(cfg.START_DATE) > pd.Timestamp(cfg.END_DATE):
         raise ValueError('START_DATE não pode ser posterior a END_DATE.')
-    if min(cfg.N_BENS, cfg.N_EMPRESAS, cfg.N_CLIENTES, cfg.N_CONTRATOS) <= 0:
+    if min(cfg.N_ASSETS, cfg.N_COMPANIES, cfg.N_CUSTOMERS, cfg.N_CONTRACTS) <= 0:
         raise ValueError('As quantidades de entidades devem ser positivas.')
-    if not 0 <= cfg.PERC_INDISPONIBILIDADE <= 1:
+    if not 0 <= cfg.MAINTENANCE_PROBABILITY <= 1:
         raise ValueError('A probabilidade de manutenção deve estar entre zero e um.')
     rng = np.random.default_rng(seed)
-    calendario = gerar_calendario()
-    empresas, clientes, bens = gerar_empresa(rng), gerar_cliente(rng), gerar_bem(rng)
-    contratos = gerar_contratos(clientes, empresas, rng)
-    alocacoes = gerar_alocacoes(contratos, bens, rng)
-    return {'dCalendario': calendario, 'dEmpresa': empresas, 'dCliente': clientes,
-            'dBem': bens, 'dContrato': contratos, 'bContratoBem': alocacoes,
-            'fDisponibilidadeDiaria': gerar_disponibilidade_diaria(contratos, alocacoes, rng),
-            'fFinanceiroMensal': gerar_financeiro_mensal(contratos, rng)}
+    calendar = generate_calendar()
+    companies, customers, assets = generate_companies(rng), generate_customers(rng), generate_assets(rng)
+    contracts = generate_contracts(customers, companies, rng)
+    allocations = generate_allocations(contracts, assets, rng)
+    return {'dCalendario': calendar, 'dEmpresa': companies, 'dCliente': customers,
+            'dBem': assets, 'dContrato': contracts, 'bContratoBem': allocations,
+            'fDisponibilidadeDiaria': generate_daily_availability(contracts, allocations, rng),
+            'fFinanceiroMensal': generate_monthly_finance(contracts, rng)}
 
 
 def export(tables: dict[str, pd.DataFrame], output: Path, excel: bool = False) -> None:

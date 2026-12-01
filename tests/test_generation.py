@@ -16,7 +16,7 @@ def test_reproducibility(tables):
 
 
 def test_dimensions(tables):
-    for name, key, count in [('dEmpresa','IdEmpresa',cfg.N_EMPRESAS), ('dCliente','IdCliente',cfg.N_CLIENTES), ('dBem','IdBem',cfg.N_BENS), ('dContrato','IdContrato',cfg.N_CONTRATOS)]:
+    for name, key, count in [('dEmpresa','IdEmpresa',cfg.N_COMPANIES), ('dCliente','IdCliente',cfg.N_CUSTOMERS), ('dBem','IdBem',cfg.N_ASSETS), ('dContrato','IdContrato',cfg.N_CONTRACTS)]:
         assert len(tables[name]) == count
         assert tables[name][key].is_unique
         assert tables[name][key].notna().all()
@@ -34,7 +34,7 @@ def test_daily_fact(tables):
     assert f.IdContrato.isin(tables['dContrato'].IdContrato).all()
     assert f[['Ocupado','ParadoManutencao']].isin([0,1]).all().all()
     assert (f.Ocupado + f.ParadoManutencao).eq(1).all()
-    assert abs(f.ParadoManutencao.mean() - cfg.PERC_INDISPONIBILIDADE) < 0.02
+    assert abs(f.ParadoManutencao.mean() - cfg.MAINTENANCE_PROBABILITY) < 0.02
     joined = f.merge(tables['dContrato'], on='IdContrato')
     assert joined.Data.between(joined.InicioContrato, joined.FimContrato).all()
     assert len(f.merge(tables['bContratoBem'], on=['IdContrato','IdBem'])) == len(f)
