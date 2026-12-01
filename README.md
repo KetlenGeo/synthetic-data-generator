@@ -103,3 +103,7 @@ Os testes verificam reprodutibilidade, chaves dimensionais, integridade referenc
 ## Escopo
 
 Projeto demonstrativo de geração de dados sintéticos em ambiente local, não uma plataforma de produção. Não inclui relatório Power BI nem fatos de vendas, atendimento ou NPS. Todos os identificadores, entidades e valores financeiros gerados são fictícios. O foco é demonstrar Python, modelagem dimensional, integridade e reprodutibilidade de dados analíticos.
+
+## Revisão de qualidade de código
+
+A revisão funcional com Ruff e cobertura de testes foi concluída no [GitHub Actions](https://github.com/KetlenGeo/synthetic-data-generator/actions/runs/46547785658). Cobertura de linhas observada na revisão: 85%. A cobertura não comprova ausência de defeitos. A validação automática executa testes e análise estática em alterações de código; verificações de segurança podem ser acionadas manualmente em Actions. Os resultados históricos permanecem associados aos commits e ambientes originais.
